@@ -23,7 +23,7 @@ Even if patients knew who in their vicinity performs a procedure and, of course,
 
 ## Implementation
 
-Let's first get an understanding of the data involved by looking at some data from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line.  Each line contains the following information (I have included sample values for each category).
+Let's first understand the data involved by looking at some from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line.  Each line contains the following information (I have included sample values for each category).
 
 | Information | Example 1 | Example 2
 | ----------- | --------- | ---------
@@ -51,3 +51,7 @@ Let's first get an understanding of the data involved by looking at some data fr
 | Bundled Billing Code Version | |
 | Bundled Billing Code | |
 | Bundled Description | |
+
+Humana has split its 50 terabytes of compressed data into roughly 500,000 files of approximately 100 MB each.  Each of these files contains about 1,200,000 lines like the two examples above, meaning there are about 600 billion(!) negotiated rates.
+
+It should be clear from the two examples provided why this is an inefficient way to exchange data, i.e., there is a lot of redundant information.  For example, the first two items in each data line are identical.
