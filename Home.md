@@ -2,19 +2,74 @@
 
 The following are my thoughts about implementing a distributed computing system to build and maintain a centralized database of information provided by insurance companies as required by the United States government.
 
-Most people in the U.S. are at least familiar with some of it, but there is much that goes on behind the scenes that isn't exposed to patients.  There are four key parts to how insurance in the U.S. works.  I will refer to these as the four P's, and they are:  plan/payor, provider, procedure, and payment.  These four labels are not entirely accurate, but they're easy to remember, and I will explain them next.
+## Background
+
+Most people in the U.S. are at least familiar with some of it, but much goes on behind the scenes that aren't exposed to patients.  There are four key parts to how insurance in the U.S. works.  I will refer to these as the four P's: plan/payor, provider, procedure, and payment.  These four labels are not entirely accurate, but they're easy to remember, and I will explain them next.
 
 * Plan/Payor:  This is the insurance company that makes Payments to the Provider for the Procedures performed.  Of course, the individuals receiving care also pay via a co-pay or a deductible, but the Payor here is the insurance company.  Payors may have a thousand different plans.
 * Provider:  This is the doctor, group of doctors or hospital that performs and bills for the Procedure.
-* Procedure:  This label is not entirely accurate, because in addition to actual procedures performed it includes all the provider's direct expenses associated with the care provided.  If you've ever seen a medical bill for even a simple out-patient surgery you'll know that there will be dozens of items listed.  Everything from the anesthesiologist's time and the anesthesia to the pain medication given after the surgery.  For every Procedure (i.e. procedures and consumables) there is a designated code.  There are tens of thousands of these codes for everything from a syringe to a heart transplant.
-* Payment:  Insurance companies negotiate payment rates for each Provider for each Procedure.  This is the part of the system that is now required by U.S. law to be made available to the public.  Thus, patients can now theoretical make an informed decision, which includes the cost to the insurance company, about their choice of provider.
+* Procedure:  This label is not entirely accurate because, in addition to actual procedures performed, it includes all the provider's direct expenses associated with the care provided.  If you've ever seen a medical bill for even a simple out-patient surgery, you'll know that there will be dozens of items listed.  Everything from the anesthesiologist's time and the anesthesia to the pain medication given after the surgery.  For every Procedure (i.e., procedures and consumables), there is a designated code.  There are thousands of these codes for everything from a syringe to a heart transplant.
+* Payment:  Insurance companies negotiate payment rates for each Provider for each Procedure.  This is the part of the system that is now required by U.S. law to be made available to the public.  Thus, patients can now theoretically make an informed decision about their choice of provider, which includes the cost to the insurance company.  I will use "negotiated rates" and Payments interchangeably.
 
-Unfortunately, I personally feel this data will be of very little use to most patients who care primarily about what they're deductible and co-pays are.  Although, if deductibles are a major concern, patients may be able to save money by finding a provider that has negotiated a lower rate with the insurer.  The people that will likely make the most use of this information are the providers who can now readily see how much other providers in their area are being paid.  Ultimately, I see this giving leverage to the providers to negotiate higher rates which will then increase the cost of insurance.  Hopefully, I'm wrong.
+Unfortunately, I feel this data will be of very little use to most patients who care primarily about what their deductible and co-pays are.  Although, if deductibles are a major concern, patients may be able to save money by finding a provider that has negotiated a lower rate with the insurer.  The people that will likely make the most use of this information are the providers who can now readily see how much other providers in their area are being paid.  Ultimately, I see this giving leverage to the providers to negotiate higher rates which will then increase the cost of insurance.  Hopefully, I'm wrong.
 
 One issue with the system of negotiated rates is that most providers have negotiated rates for most procedures, even if they do not perform the procedure.  This is because once a person graduates from medical school, they are legally allowed to perform any medical procedure.  It is the Hippocratic oath, hospital administration, available facilities, and common sense that keep doctors from performing procedures beyond their area of expertise.  However, in an emergency, it may be necessary to perform a procedure well outside of what a doctor routinely does.
 
 Thus, if someone is browsing for the cost of, say, a hip replacement, they may find a provider that would charge nothing for the procedure.  However, there is no way that provider would ever do a hip replacement, which is why the negotiated rate happened to be zero.  While one finds this in the data, it is not common because most contracts have standard rates for most procedures, and the providers only negotiate the ones they might conceivably bill.  Finding the best price for a procedure then requires that the patient know which providers will perform that procedure.  For example, one will find over 50 million(!) negotiated rates for a heart transplant in the United Healthcare data alone.  Nearly every provider in their data has multiple negotiated rates (because they have different contracts with different plans) for a heart transplant.  However, of course, only a very small fraction of those rates are available.
 
-Another issue is that, as mentioned above, what patients view as procedures are tens or hundreds of sub-procedures each with it's own negotiated payment.  Take the negotiated rates for a heart transplant.  The majority of the rates are around $2,500 which appears exceptionally cheap until one remembers that an actual heart transplant will have hundreds of other charges.
+Another issue is that, as mentioned above, what patients view as procedures are tens or hundreds of sub-procedures, each with its own negotiated payment.  Take the negotiated rates for a heart transplant.  Most of the rates are around $2,500, which appears exceptionally cheap until one remembers that an actual heart transplant will have hundreds of other charges.
 
-Even if patients knew who in their vicinity performs a procedure and, of course, what insurance plan they have, the U.S. government only requires the insurance companies to make the data "machine readable."  There is no requirement that the data be "human readable" or easily searchable.  When you multiply thousands of Payor/Plans with tens of thousands of Providers and tens of thousands of Procedures, you wind up with a huge amount of data, tens of terabytes per insurance company.  Thus, the plan here is to make the data more readily available and searchable by people who are not data scientists.
+Even if patients knew who in their vicinity performs a procedure and, of course, what insurance plan they have, the U.S. government only requires the insurance companies to make the data "machine-readable."  There is no requirement that the data be "human readable" or easily searchable.  When you multiply thousands of Payor/Plans with tens of thousands of Providers and tens of thousands of Procedures, you wind up with a huge amount of data, tens of terabytes per insurance company.  Thus, the plan here is to make the data more readily available and searchable by people who are not data scientists.
+
+## Implementation
+
+Let's first get an understanding of the data involved by looking at some data from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line.  Each line contains the following information (I have included sample values for each category).
+
+---
+Reporting Entity Name | Humana Inc
+---
+Reporting Entity Type | Health Insurance Issuer
+---
+Last Updated On | 2022-09-21
+---
+Version | 1.0.0
+---
+NPI | 1407402209,1518592237
+---
+TIN | 616001218
+---
+Type | ein
+---
+Negotiation Arrangement | ffs
+---
+Name | Obturator Prosthesis Modification See Also Code 21080
+---
+Billing Code Type | CDT
+---
+Billing Code Type Version | 2022
+---
+Billing Code | D5933
+---
+Description | Obturator Prosthesis Modification
+---
+Negotiated Type | negotiated
+---
+Negotiated Rate | 180.10
+---
+Expiration Date | 9999-12-31
+---
+Service Code | 
+---
+Billing Class | professional
+---
+Billing Code Modifier | 
+---
+Additional Info | 
+---
+Bundled Billing Code Type | 
+---
+Bundled Billing Code Version |
+---
+Bundled Billing Code |
+---
+Bundled Description |
