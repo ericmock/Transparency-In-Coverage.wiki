@@ -25,51 +25,29 @@ Even if patients knew who in their vicinity performs a procedure and, of course,
 
 Let's first get an understanding of the data involved by looking at some data from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line.  Each line contains the following information (I have included sample values for each category).
 
----
-Reporting Entity Name | Humana Inc
----
-Reporting Entity Type | Health Insurance Issuer
----
-Last Updated On | 2022-09-21
----
-Version | 1.0.0
----
-NPI | 1407402209,1518592237
----
-TIN | 616001218
----
-Type | ein
----
-Negotiation Arrangement | ffs
----
-Name | Obturator Prosthesis Modification See Also Code 21080
----
-Billing Code Type | CDT
----
-Billing Code Type Version | 2022
----
-Billing Code | D5933
----
-Description | Obturator Prosthesis Modification
----
-Negotiated Type | negotiated
----
-Negotiated Rate | 180.10
----
-Expiration Date | 9999-12-31
----
-Service Code | 
----
-Billing Class | professional
----
-Billing Code Modifier | 
----
-Additional Info | 
----
-Bundled Billing Code Type | 
----
-Bundled Billing Code Version |
----
-Bundled Billing Code |
----
-Bundled Description |
+| Information | Example 1
+| ----------- | ---------
+| Reporting Entity Name | Humana Inc
+| Reporting Entity Type | Health Insurance Issuer
+| Last Updated On | 2022-09-21
+| Version | 1.0.0
+| NPI | 1407402209,1518592237
+| TIN | 616001218
+| Type | ein
+| Negotiation Arrangement | ffs
+| Name | Obturator Prosthesis Modification See Also Code 21080
+| Billing Code Type | CDT
+| Billing Code Type Version | 2022
+| Billing Code | D5933
+| Description | Obturator Prosthesis Modification
+| Negotiated Type | negotiated
+| Negotiated Rate | 180.10
+| Expiration Date | 9999-12-31
+| Service Code | 
+| Billing Class | professional
+| Billing Code Modifier | 
+| Additional Info | 
+| Bundled Billing Code Type | 
+| Bundled Billing Code Version |
+| Bundled Billing Code |
+| Bundled Description |
