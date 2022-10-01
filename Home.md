@@ -1,0 +1,13 @@
+# Transparency in Coverage via Distributed Computing
+
+The following are my thoughts about implementing a distributed computing system to build and maintain a centralized database of information provided by insurance companies as required by the United States government.
+
+Most people in the U.S. are at least familiar with some of it, but there is much that goes on behind the scenes that isn't exposed to patients.  There are four key parts to how insurance in the U.S. works.  I will refer to these as the four P's, and they are:  plan/payor, provider, procedure, and payment.  These four labels are not entirely accurate, but they're easy to remember, and I will explain them next.
+
+* Plan/Payor:  This is the insurance company that makes Payments to the Provider for the Procedures performed.  Of course, the individuals receiving care also pay via a co-pay or a deductible, but the Payor here is the insurance company.
+* Provider:  This is the doctor, group of doctors or hospital that performs and bills for the Procedure.
+* Procedure:  This label is not entirely accurate, because in addition to actual procedures performed it includes all the provider's direct expenses associated with the care provided.  If you've ever seen a medical bill for even a simple out-patient surgery you'll know that there will be dozens of items listed.  Everything from the anesthesiologist's time and the anesthesia to the pain medication given after the surgery.  For every Procedure (i.e. procedures and consumables) there is a designated code.  There are tens of thousands of these codes for everything from a syringe to a heart transplant.
+* Payment:  Insurance companies negotiate payment rates for each Provider for each Procedure.  This is the part of the system that is now required by U.S. law to be made available to the public.  Thus, patients can now theoretical make an informed decision, which includes the cost to the insurance company, about their choice of provider.
+
+Unfortunately, I personally feel this data will be of very little use to most patients who care primarily about what they're deductible and co-pays are.  Although, if deductibles are a major concern, patients may be able to save money by finding a provider that has negotiated a lower rate with the insurer.  The people that will likely make the most use of this information are the providers who can now readily see how much other providers in their area are being paid.  Ultimately, I see this giving leverage to the providers to negotiate higher rates which will then increase the cost of insurance.  Hopefully, I'm wrong.
+
