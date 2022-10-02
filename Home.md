@@ -68,3 +68,4 @@ The reduced data would then include the following tables.
 
 Because there is so much data and insurance companies are required to update it every month, it makes sense to distribute the effort of downloading and manipulating it into a more searchable form.
 
+![](./DataFlow.001.png)
