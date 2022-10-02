@@ -23,7 +23,7 @@ Even if patients knew who in their vicinity performs a procedure and, of course,
 
 ## The Data
 
-Let's first understand the data involved by looking at some from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line.  Each line contains the following information (I have included sample values for each category).
+Let's first understand the data involved by looking at some from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line/row.  Each row contains the following information (I have included sample values for each category).
 
 | Information | Example 1 | Example 2
 | ----------- | --------- | ---------
@@ -58,4 +58,13 @@ Humana has split its 50 terabytes of compressed data into roughly 500,000 files 
 
 It should be clear from the two examples provided why this is an inefficient way to exchange data, i.e., there is a lot of redundant information--most other Payor data is about ten terabytes.  For example, the first two items in each data line are identical.  Why replace them with a single column that contains an "H" and a key that identifies an "H" in the first column meaning two columns with "Humana Inc" in the first and "Health Insurance Issuer" in the second?  We don't want to get rid of the first two columns entirely because there are other insurance companies involved.
 
-As a slightly more complicated example of how one can reduce the amount of data but not the information contained, consider the Name, Billing Code Type, Billing Code Type Version, Billing Code, and Description columns.  Not only will these be often repeated--essentially for each provider group--but they are all tied together.
+As a slightly more complicated example of how one can reduce the amount of data but not the information contained, consider the Name, Billing Code Type, Billing Code Type Version, Billing Code, and Description columns.  Not only will these be often repeated--essentially for each provider group--but they are all tied together.  Thus, we can collapse all these columns and replace them with a table of keys.  We could do a similar thing with the NPI, TIN, and Type columns since these are tied together and often repeated.
+
+The reduced data would then include the following tables.
+
+**
+
+# Distributed Implementation
+
+Because there is so much data and insurance companies are required to update it every month, it makes sense to distribute the effort of downloading and manipulating it into a more searchable form.
+
