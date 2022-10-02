@@ -4,10 +4,10 @@ The following are my thoughts about implementing a distributed computing system 
 
 ## Background
 
-Most people in the U.S. are at least familiar with some of it, but much goes on behind the scenes that aren't exposed to patients.  There are four key parts to how insurance in the U.S. works.  I will refer to these as the four P's: plan/payor, provider, procedure, and payment.  These four labels are not entirely accurate, but they're easy to remember, and I will explain them next.
+Most people in the U.S. are at least familiar with parts of how medical insurance works, but much goes on behind the scenes that aren't exposed to patients.  There are four key parts to how medical insurance billing in the U.S. works.  I will refer to these as the four P's: plan/payor, provider, procedure, and payment.  These four labels are not entirely accurate, but they're easy to remember, and I will explain them next.
 
-* Plan/Payor:  This is the insurance company that makes Payments to the Provider for the Procedures performed.  Of course, the individuals receiving care also pay via a co-pay or a deductible, but the Payor here is the insurance company.  Payors may have a thousand different plans.
-* Provider:  This is the doctor, group of doctors or hospital that performs and bills for the Procedure.
+* Plan/Payor:  This is the insurance company that makes Payments to the Provider for the Procedures performed.  The individuals receiving care are often responsible for portions of the bill as co-pays or deductibles, but the Payor here is the insurance company.  Payors may have a thousand different plans within their network.
+* Provider:  This is the doctor, group of doctors, advanced practitioners such as nurse practitioners or physician assistants, or the hospital that performs and bills for the Procedure.
 * Procedure:  This label is not entirely accurate because, in addition to actual procedures performed, it includes all the provider's direct expenses associated with the care provided.  If you've ever seen a medical bill for even a simple out-patient surgery, you'll know that there will be dozens of items listed.  Everything from the anesthesiologist's time and the anesthesia to the pain medication given after the surgery.  For every Procedure (i.e., procedures and consumables), there is a designated code.  There are thousands of these codes for everything from a syringe to a heart transplant.
 * Payment:  Insurance companies negotiate payment rates for each Provider for each Procedure.  This is the part of the system that is now required by U.S. law to be made available to the public.  Thus, patients can now theoretically make an informed decision about their choice of provider, which includes the cost to the insurance company.  I will use "negotiated rates" and Payments interchangeably.
 
@@ -52,7 +52,7 @@ Let's first understand the data involved by looking at some from Humana.  Humana
 | Bundled Billing Code | |
 | Bundled Description | |
 
-Most of these data labels are self-explanatory; however, a few may not be.  The NPI is the "national provider identifier" that all providers have; these can be individual providers or provider groups.  The TIN is the "tax(?) identification number" that all businesses have.  Most of the time, this will be an EIN, or "employer identification number," which is like a social security number for businesses.  The TIN uniquely identifies provider groups such as hospitals, clinics, and group practices that might not have an NPI.  In the two examples given, there are two physicians in each provider group.  You can determine information about a provider here (https://npiregistry.cms.hhs.gov/search).  The first (1407402209) is a nurse practitioner in Lexington, KY, who focuses on pediatrics named Elleanor Gray Vogt.  The second group member is a nurse practitioner focused on family medicine named, Lindsay Paige Jenkins.  The acronym "ffs" stands for "fee-for-service," not the more common off-color meaning.
+Most of these data labels are self-explanatory; however, a few may not be.  The NPI is the "national provider identifier" that all providers--individuals and groups--have.  The NPI for an individual never changes, but provider group NPIs can change if the group changes ownership.  The TIN is the "taxpayer identification number" that all businesses have.  Most of the time, this will be an EIN, or "employer identification number," which is like a social security number for businesses.  The TIN uniquely identifies provider groups such as hospitals, clinics, and group practices that might not have an NPI.  In the two examples given, there are two physicians in each provider group.  You can determine information about a provider here (https://npiregistry.cms.hhs.gov/search).  The first (1407402209) is a nurse practitioner in Lexington, KY, who focuses on pediatrics named Elleanor Gray Vogt.  The second group member is a nurse practitioner focused on family medicine named, Lindsay Paige Jenkins.  The acronym "ffs" stands for "fee-for-service," not the more common off-color meaning.
 
 Humana has split its 50 terabytes of compressed data into roughly 500,000 files of approximately 100 MB each.  Each of these files contains about 1,200,000 lines like the two examples above, meaning there are about 600 billion(!) negotiated rates.
 
@@ -69,3 +69,17 @@ The reduced data would then include the following tables.
 Because there is so much data and insurance companies are required to update it every month, it makes sense to distribute the effort of downloading and manipulating it into a more searchable form.
 
 ![](https://github.com/ericmock/Transparency-In-Coverage/raw/main/DataFlow.001.png)
+
+[Outline]
+In the end, what this is really all about is matching payor, providers, and prodecures with payments.
+There are very few payors, not that many procedures, and not a ridiculous number of providers.
+What gets huge is when you start taking outer products of all those sets.
+My plan would then be to have most of the payors, providers and procedures in the database before things get distributed.
+Thus, the solid arrows from those three to the nodes.  The nodes would download this data (and the keys).
+In fact, you might not even have to download the provider keys since the TINs are unique.
+You might also not have to download the procedure keys since the combination of type, version and code is unique.
+So the nodes just have to match negotiated rates with payor, provider, and procedure.
+If they find a new payor, provider or procedure there will be a method for them to update the central data.
+That's why the lines from nodes to those three are dotted.
+Not much information flows in that direction.
+There's no need to hash anything to make it consistent across nodes.
