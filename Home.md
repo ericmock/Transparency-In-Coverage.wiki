@@ -43,26 +43,73 @@ Let's first understand the data involved by looking at some from Humana.  Humana
 | Negotiated Type | negotiated | negotiated
 | Negotiated Rate | 180.10 | 5073.81
 | Expiration Date | 9999-12-31 | 9999-12-31 
-| Service Code | |
+| Service Code | - | -
 | Billing Class | professional | professional
-| Billing Code Modifier | |
-| Additional Info | |
-| Bundled Billing Code Type | |
-| Bundled Billing Code Version | |
-| Bundled Billing Code | |
-| Bundled Description | |
+| Billing Code Modifier | - | -
+| Additional Info | - | -
+| Bundled Billing Code Type | - | -
+| Bundled Billing Code Version | - | -
+| Bundled Billing Code | - | -
+| Bundled Description | - | -
 
 Most of these data labels are self-explanatory; however, a few may not be.  The NPI is the "national provider identifier" that all providers--individuals and groups--have.  The NPI for an individual never changes, but provider group NPIs can change if the group changes ownership.  The TIN is the "taxpayer identification number" that all businesses have.  Most of the time, this will be an EIN, or "employer identification number," which is like a social security number for businesses.  The TIN uniquely identifies provider groups such as hospitals, clinics, and group practices that might not have an NPI.  In the two examples given, there are two physicians in each provider group.  You can determine information about a provider here (https://npiregistry.cms.hhs.gov/search).  The first (1407402209) is a nurse practitioner in Lexington, KY, who focuses on pediatrics named Elleanor Gray Vogt.  The second group member is a nurse practitioner focused on family medicine named, Lindsay Paige Jenkins.  The acronym "ffs" stands for "fee-for-service," not the more common off-color meaning.
 
 Humana has split its 50 terabytes of compressed data into roughly 500,000 files of approximately 100 MB each.  Each of these files contains about 1,200,000 lines like the two examples above, meaning there are about 600 billion(!) negotiated rates.
 
-It should be clear from the two examples provided why this is an inefficient way to exchange data, i.e., there is a lot of redundant information--most other Payor data is about ten terabytes.  For example, the first two items in each data line are identical.  Why replace them with a single column that contains an "H" and a key that identifies an "H" in the first column meaning two columns with "Humana Inc" in the first and "Health Insurance Issuer" in the second?  We don't want to get rid of the first two columns entirely because there are other insurance companies involved.
+It should be clear from the two examples why this is an inefficient way to exchange data, i.e., there is a lot of redundant information--most other Payor data is about ten terabytes.  For example, the first two items in each data line are identical.  Why not replace them with a single column that contains an "H" and a key that identifies an "H" in the first column meaning two columns with "Humana Inc" in the first and "Health Insurance Issuer" in the second?  We don't want to eliminate the first two columns because other insurance companies need identified.
 
 As a slightly more complicated example of how one can reduce the amount of data but not the information contained, consider the Name, Billing Code Type, Billing Code Type Version, Billing Code, and Description columns.  Not only will these be often repeated--essentially for each provider group--but they are all tied together.  Thus, we can collapse all these columns and replace them with a table of keys.  We could do a similar thing with the NPI, TIN, and Type columns since these are tied together and often repeated.
 
 The reduced data would then include the following tables.
 
-[insert tables]
+| Payment Information | Example | Example
+| ----------- | --------- | ---------
+| Payor ID | H | H
+| Last Updated On | 2022-09-21 | 2022-09-21
+| Provider ID | 12345 | 67890
+| Negotiation Arrangement | ffs | ffs
+| Procedure ID | 23456 | 78901
+| Negotiated Type | negotiated | negotiated
+| Negotiated Rate | 180.10 | 5073.81
+| Expiration Date | 9999-12-31 | 9999-12-31 
+| Service Code | - | -
+| Additional Info | - | -
+| Bundled Procedure ID | 0 | 0
+
+| Payor Information | Example
+| ----------- | --------- 
+| Payor ID | H 
+| Reporting Entity Name | Humana Inc
+| Reporting Entity Type | Health Insurance Issuer
+| Version | 1.0.0 
+
+| Provider Information | Example | Example
+| ----------- | --------- | ----------
+| Provider ID | 12345 | 67890
+| NPI | 1407402209,1518592237 | 1982715538,1306820253
+| TIN | 616001218 | 020574738
+| Type | ein | ein
+
+| Billing Information | Example | Example
+| ----------- | --------- | ----------
+| Billing ID | 23456 | 78901
+| Negotiation Arrangement | ffs | ffs
+| Name | Obturator Prosthesis Modification | Palatal Augmentation Prosthesis
+| Billing Code Type | CDT | CDT
+| Billing Code Type Version | 2022 | 2022
+| Billing Code | D5933 | D5954
+| Description | Obturator Prosthesis Modification | Palatal Augmentation Prosthesis
+| Billing Class | professional | professional
+| Billing Code Modifier | - | -
+
+| Bundled Billing Information | Example
+| ----------- | --------- 
+| Bundled Billing ID | 0
+| Bundled Billing Code Type | -
+| Bundled Billing Code Version | -
+| Bundled Billing Code | -
+| Bundled Description | -
+
 
 ## Distributed Implementation
 
