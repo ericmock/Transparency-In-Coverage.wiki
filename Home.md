@@ -29,6 +29,7 @@ Let's first understand the data involved by looking at some from Humana.  Humana
 | ----------- | --------- | ---------
 | Reporting Entity Name | Humana Inc | Humana Inc
 | Reporting Entity Type | Health Insurance Issuer | Health Insurance Issuer
+| Plan | Acme HMO | Acme HMO
 | Last Updated On | 2022-09-21 | 2022-09-21
 | Version | 1.0.0 | 1.0.0
 | NPI | 1407402209,1518592237 | 1982715538,1306820253
@@ -56,15 +57,15 @@ Most of these data labels are self-explanatory; however, a few may not be.  The 
 
 Humana has split its 50 terabytes of compressed data into roughly 500,000 files of approximately 100 MB each.  Each of these files contains about 1,200,000 lines like the two examples above, meaning there are about 600 billion(!) negotiated rates.
 
-It should be clear from the two examples why this is an inefficient way to exchange data, i.e., there is a lot of redundant information--most other Payor data is about ten terabytes.  For example, the first two items in each data line are identical.  Why not replace them with a single column that contains an "H" and a key that identifies an "H" in the first column meaning two columns with "Humana Inc" in the first and "Health Insurance Issuer" in the second?  We don't want to eliminate the first two columns because other insurance companies need identified.
+It should be clear from the two examples why this is an inefficient way to exchange data, i.e., there is a lot of redundant information--most other Payor data is about ten terabytes.  For example, the first three items in each data line are identical.  Why not replace them with a single column that contains an "HA" and a key that identifies an "HA" in the first column meaning two columns with "Humana Inc" in the first, "Health Insurance Issuer" in the second, and "Acme HMO" in the third?
 
-As a slightly more complicated example of how one can reduce the amount of data but not the information contained, consider the Name, Billing Code Type, Billing Code Type Version, Billing Code, and Description columns.  Not only will these be often repeated--essentially for each provider group--but they are all tied together.  Thus, we can collapse all these columns and replace them with a table of keys.  We could do a similar thing with the NPI, TIN, and Type columns since these are tied together and often repeated.
+As a slightly more complicated example of how one can reduce the amount of data but not the information contained, consider the Name, Billing Code Type, Billing Code Type Version, Billing Code, and Description columns.  Not only will these be often repeated--essentially for each provider group--but they are all tied together.  Thus, we can collapse all these columns and replace them with a table with identifying keys.  We could do a similar thing with the NPI, TIN, and Type columns since these are tied together and often repeated, likewise for the bundled billing columns.
 
 The reduced data would then include the following tables.
 
 | Payment Information | Example | Example
 | ----------- | --------- | ---------
-| Payor ID | H | H
+| Payor ID | HA | HA
 | Last Updated On | 2022-09-21 | 2022-09-21
 | Provider ID | 12345 | 67890
 | Negotiation Arrangement | ffs | ffs
@@ -75,13 +76,14 @@ The reduced data would then include the following tables.
 | Service Code | - | -
 | Additional Info | - | -
 | Bundled Procedure ID | 0 | 0
+| Version | 1.0.0 
 
 | Payor Information | Example
 | ----------- | --------- 
-| Payor ID | H 
+| Payor ID | HA 
 | Reporting Entity Name | Humana Inc
 | Reporting Entity Type | Health Insurance Issuer
-| Version | 1.0.0 
+| Plan | Acme HMO
 
 | Provider Information | Example | Example
 | ----------- | --------- | ----------
@@ -110,6 +112,16 @@ The reduced data would then include the following tables.
 | Bundled Billing Code | -
 | Bundled Description | -
 
+There may now be more data, which is true here because we only considered two negotiated rates.  The savings when you have billions of negotiated rates is illustrated by two tables now having only one row.  In the billions of negotiated rates, the billing and provider information will be repeated thousands of times.  Thus, we can get an estimate--at least for Humana--of the sizes of each table.  There will still be 600 billion entries in the payments table, but there will only be 12, instead of 25, columns of data.
+
+The payor table will be filled with all the payor's plans.  Let's say Humana has 1,000 unique plans.  The table will then be 1,000 rows and four columns.  The provider table will only contain the number of unique providers in the data set.  Assuming one million unique providers, the table will be one million rows and four columns.  There are roughly 50,000 billing codes, so the billing table will be 50,000 rows and nine columns.  If there are 5,000 bundled billing codes, that table will be 5,000 rows and five columns.  We can then tally the number of individual pieces of data in a table by multiplying the rows and columns.  The following table summarizes this for the Humana estimates before and after breaking the single large table they provide into smaller ones.
+
+| Method | Payment Table | Payor Table | Provider Table | Billing Table | Bundled Billing Table | Total
+| ------ | ------------- | ----------- | -------------- | ------------- | --------------------- | -----
+| Old | (600 billion) * 25 | 0 | 0 | 0 | 0 | 15 trillion
+| New | (600 billion) * 12 | 1000 * 4 | (1 million) * 4 | 50,000 * 9 | 5,000 * 5 | 7.2 trillion
+
+Note that in the new method, the payor, provider, billing and bundled billing tables contain about 4.5 million data pieces and almost nothing to the total.
 
 ## Distributed Implementation
 
