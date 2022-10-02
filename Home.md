@@ -76,7 +76,7 @@ The reduced data would then include the following tables.
 | Service Code | - | -
 | Additional Info | - | -
 | Bundled Procedure ID | 0 | 0
-| Version | 1.0.0 
+| Version | 1.0.0 | 1.0.0
 
 | Payor Information | Example
 | ----------- | --------- 
