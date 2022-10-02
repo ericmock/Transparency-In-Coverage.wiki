@@ -114,14 +114,14 @@ The reduced data would then include the following tables.
 
 There may now be more data, which is true here because we only considered two negotiated rates.  The savings when you have billions of negotiated rates is illustrated by two tables now having only one row.  In the billions of negotiated rates, the billing and provider information will be repeated thousands of times.  Thus, we can get an estimate--at least for Humana--of the sizes of each table.  There will still be 600 billion entries in the payments table, but there will only be 12, instead of 25, columns of data.
 
-The payor table will be filled with all the payor's plans.  Let's say Humana has 1,000 unique plans.  The table will then be 1,000 rows and four columns.  The provider table will only contain the number of unique providers in the data set.  Assuming one million unique providers, the table will be one million rows and four columns.  There are roughly 50,000 billing codes, so the billing table will be 50,000 rows and nine columns.  If there are 5,000 bundled billing codes, that table will be 5,000 rows and five columns.  We can then tally the number of individual pieces of data in a table by multiplying the rows and columns.  The following table summarizes this for the Humana estimates before and after breaking the single large table they provide into smaller ones.
+The payor table will be filled with all the payor's plans.  Let's say Humana has 1,000 unique plans.  The table will then be 1,000 rows and four columns.  The provider table will only contain the number of unique providers in the data set.  Assuming one million unique providers, the table will be one million rows and four columns.  There are roughly 50,000 billing codes so the billing table will be 50,000 rows and nine columns.  If there are 5,000 bundled billing codes, that table will be 5,000 rows and five columns.  We can then tally the number of individual pieces of data or items in a table by multiplying the rows and columns.  The following table summarizes this for the Humana estimates before and after breaking the single large table they provide into smaller ones.
 
 | Method | Payment Table | Payor Table | Provider Table | Billing Table | Bundled Billing Table | Total
 | ------ | ------------- | ----------- | -------------- | ------------- | --------------------- | -----
 | Old | (600 billion) * 25 | 0 | 0 | 0 | 0 | 15 trillion
 | New | (600 billion) * 12 | 1000 * 4 | (1 million) * 4 | 50,000 * 9 | 5,000 * 5 | 7.2 trillion
 
-Note that in the new method, the payor, provider, billing and bundled billing tables contain about 4.5 million data pieces and almost nothing to the total.
+Note that in the new method, the payor, provider, billing, and bundled billing tables contain about 4.5 million items and contribute almost nothing to the total.  The savings appear to be about 50%, but it will be much larger than that because the items in the new payment table are "smaller" than those in the other tables.  The old method was repeating a lot of "wordy" information.
 
 ## Distributed Implementation
 
