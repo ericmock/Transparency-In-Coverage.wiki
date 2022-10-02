@@ -62,10 +62,10 @@ As a slightly more complicated example of how one can reduce the amount of data 
 
 The reduced data would then include the following tables.
 
-**
+[insert tables]
 
-# Distributed Implementation
+## Distributed Implementation
 
 Because there is so much data and insurance companies are required to update it every month, it makes sense to distribute the effort of downloading and manipulating it into a more searchable form.
 
-![](./DataFlow.001.png)
+![](https://github.com/ericmock/Transparency-In-Coverage/raw/main/DataFlow.001.png)
