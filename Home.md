@@ -21,7 +21,7 @@ Another issue is that, as mentioned above, what patients view as procedures are 
 
 Even if patients knew who in their vicinity performs a procedure and, of course, what insurance plan they have, the U.S. government only requires the insurance companies to make the data "machine-readable."  There is no requirement that the data be "human readable" or easily searchable.  When you multiply thousands of Payor/Plans with tens of thousands of Providers and tens of thousands of Procedures, you wind up with a huge amount of data, tens of terabytes per insurance company.  Thus, the plan here is to make the data more readily available and searchable by people who are not data scientists.
 
-## Implementation
+## The Data
 
 Let's first understand the data involved by looking at some from Humana.  Humana has provided its data in a simple yet inefficient format that lists every negotiated rate on a separate line.  Each line contains the following information (I have included sample values for each category).
 
