@@ -153,7 +153,7 @@ There are very few payors, not that many procedures, and not a ridiculous number
 What gets huge is when you start taking outer products of all those sets.
 My plan would then be to have most of the payors, providers and procedures in the database before things get distributed.
 Thus, the solid arrows from those three to the nodes.  The nodes would download this data (and the keys).
-In fact, you might not even have to download the provider keys since the TINs are unique.
+In fact, you might not even have to download the provider keys since the TINs are unique.  **Not true**
 You might also not have to download the procedure keys since the combination of type, version and code is unique.
 So the nodes just have to match negotiated rates with payor, provider, and procedure.
 If they find a new payor, provider or procedure there will be a method for them to update the central data.
