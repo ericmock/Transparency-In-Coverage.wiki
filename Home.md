@@ -127,7 +127,17 @@ Note that in the new method, the payor, provider, billing, and bundled billing t
 
 Because there is so much data and insurance companies are required to update it every month, it makes sense to distribute the effort of downloading and manipulating it into a more searchable form.
 
+The graphic below gives a broad outline of how this distribution will work.
+
 ![](https://github.com/ericmock/Transparency-In-Coverage/raw/main/DataFlow.001.png)
+
+There are three layers.  The top layer is the database layer that we want to create.  This will ultimately have an API and a user-friendly interface for programmers and the general public.  The middle layer contains the computers (nodes) that will collect the information from the bottom layer consisting of the insurance companies.
+
+The primary challenge here is developing a system for communication between each layer.  The nodes will talk to the insurance companies simply via HTTP because the insurance companies have made the data available from their websites.  That leaves the system used for the nodes to talk to the database, and this is where the challenge lies.
+
+The core of the effort here is to match a combination of the payor, provider, and procedure with a negotiated price.  It would be great if we could pick a Payor ID, a Provider ID, and a (Bundled) Billing ID and then simply look up the negotiated rate.  And this is indeed what we would ultimately like to do.  However, the data is not provided by the insurance companies in that way.
+
+A big issue with doing this in a distributed way is for each assigning consistent
 
 [Outline]
 In the end, what this is really all about is matching payor, providers, and prodecures with payments.
